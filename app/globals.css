@@ -1,0 +1,17 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-sans: "Noto Sans Malayalam", "Manjari", "Kartika", Arial, Helvetica, sans-serif;
+  color-scheme: light;
+}
+
+body {
+  background: #ffffff;
+  color: #000000;
+}
+
+a {
+  text-underline-offset: 4px;
+}
