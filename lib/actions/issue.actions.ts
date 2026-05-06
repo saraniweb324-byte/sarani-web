@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { slugify } from '@/lib/utils/slugify'
 import { issueSchema } from '@/lib/validations/issue.schema'
+import { ensureAdmin } from '@/lib/utils/auth'
 
 function normalizeIssueForm(formData: FormData) {
   return {
@@ -16,7 +17,7 @@ function normalizeIssueForm(formData: FormData) {
 }
 
 export async function createIssue(formData: FormData) {
-  const supabase = createAdminClient()
+  const { supabase } = await ensureAdmin()
   const parsed = issueSchema.safeParse(normalizeIssueForm(formData))
 
   if (!parsed.success) {
@@ -40,7 +41,7 @@ export async function createIssue(formData: FormData) {
 }
 
 export async function updateIssue(id: string, formData: FormData) {
-  const supabase = createAdminClient()
+  const { supabase } = await ensureAdmin()
   const parsed = issueSchema.safeParse(normalizeIssueForm(formData))
 
   if (!parsed.success) {
@@ -67,7 +68,7 @@ export async function updateIssue(id: string, formData: FormData) {
 }
 
 export async function toggleIssuePublish(id: string, currentState: boolean) {
-  const supabase = createAdminClient()
+  const { supabase } = await ensureAdmin()
 
   const { error } = await supabase
     .from('issues')
@@ -88,7 +89,7 @@ export async function toggleIssuePublish(id: string, currentState: boolean) {
 }
 
 export async function deleteIssue(id: string) {
-  const supabase = createAdminClient()
+  const { supabase } = await ensureAdmin()
   const { error } = await supabase.from('issues').delete().eq('id', id)
 
   if (error) {

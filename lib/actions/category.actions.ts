@@ -5,9 +5,10 @@ import { redirect } from 'next/navigation'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { slugify } from '@/lib/utils/slugify'
 import { categorySchema } from '@/lib/validations/category.schema'
+import { ensureAdmin } from '@/lib/utils/auth'
 
 export async function createCategory(formData: FormData) {
-  const supabase = createAdminClient()
+  const { supabase } = await ensureAdmin()
   
   const name = formData.get('name') as string
   const description = formData.get('description') as string
@@ -35,7 +36,7 @@ export async function createCategory(formData: FormData) {
 }
 
 export async function updateCategory(id: string, formData: FormData) {
-  const supabase = createAdminClient()
+  const { supabase } = await ensureAdmin()
   
   const name = formData.get('name') as string
   const description = formData.get('description') as string
@@ -66,7 +67,7 @@ export async function updateCategory(id: string, formData: FormData) {
 }
 
 export async function deleteCategory(id: string) {
-  const supabase = createAdminClient()
+  const { supabase } = await ensureAdmin()
   const { error } = await supabase.from('categories').delete().eq('id', id)
 
   if (error) {

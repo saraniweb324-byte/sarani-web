@@ -38,3 +38,15 @@ export async function getAdminIssueById(id: string) {
     .eq('id', id)
     .single()
 }
+
+export async function searchIssues(query: string) {
+  const supabase = await createClient()
+
+  return supabase
+    .from('issues')
+    .select('id, title, slug, description, cover_image_url, issue_number, published_at')
+    .eq('is_published', true)
+    .or(`title.ilike.%${query}%,description.ilike.%${query}%`)
+    .order('published_at', { ascending: false })
+    .limit(10)
+}

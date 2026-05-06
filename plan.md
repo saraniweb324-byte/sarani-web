@@ -38,6 +38,15 @@ Admin creates content
   -> Public site renders published content
 ```
 
+## Content Workflow (Offline Submission)
+
+There is **no user submission module** built into the platform. 
+1. Students submit writings OFFLINE (e.g., via WhatsApp or email to the editorial team).
+2. The Admin manually creates articles in the CMS, optionally linking the content to a student profile.
+3. Articles are assigned to Issues.
+4. Only articles linked to published issues are considered for scoring.
+5. Leaderboard scoring is handled manually by admins on the article edit page.
+
 ## Tech Stack
 
 | Layer | Tool | Reason |
@@ -87,12 +96,14 @@ Admin pages use:
 - Middleware and server-side guards for `/admin/*`.
 - Role checks using the `profiles.role` value.
 
-### Public Site Architecture
+### Portal Architecture (Public vs Student)
 
-The public site lives under `app/(public)/*`. It should read only rows where `is_published = true`.
+Sarani has TWO distinct viewer interfaces:
 
-Public pages use:
+1. **Student Portal** (`app/(student)/*`): A protected area that requires student login. It provides full access to the magazine, the student's personal profile dashboard (`/profile`), and the competitive Leaderboard.
+2. **Public Portal** (`app/(public)/*`): An open, read-only clone of the magazine content. It does **not** require login. It displays only published issues and articles but explicitly **excludes** the Leaderboard and personal profiles to protect student privacy and maintain a focused public reading experience.
 
+Both portals read only rows where `is_published = true`. They use:
 - Server Components for data fetching and rendering.
 - Dynamic routes for issue/article/category detail pages.
 - Metadata functions for SEO and Open Graph tags.
@@ -445,7 +456,15 @@ Public users can read:
 - `article_tags`.
 - Public storage buckets: `issue-covers`, `article-covers`, `editor-images`, `author-avatars`.
 
-Public users cannot write content, upload media, read private PDFs, or see draft/unpublished content.
+Public users cannot view drafts, the leaderboard, admin data, or private user profiles. No public signup is permitted.
+
+### Student Access
+
+Students log in via Supabase Auth. Student accounts are explicitly created by the Admin (using generated emails like `<roll>@sarani.local`).
+Students can view:
+- The full student portal.
+- The leaderboard.
+- Their own profile.
 
 ### Admin Access
 
@@ -489,9 +508,15 @@ Backend behavior:
 UI behavior:
 
 - Unauthenticated admin route access redirects to `/login` when auth is enabled.
-- Non-admin authenticated users redirect to `/`.
+- Non-admin authenticated users redirect to `/` or their profile.
 - Forms show a clear error if a server action fails.
 - Admin-only buttons must not appear on public pages.
+
+## Leaderboard Rules
+
+- The leaderboard is based ONLY on articles that are inside **published issues** and have an associated **article score**.
+- Scores are grouped by the student profile (author identity).
+- The leaderboard is **not visible** in the Public Portal; it is exclusively available in the Student Portal to logged-in students.
 
 ## Storage Flow
 
@@ -550,6 +575,7 @@ app/
       categories/
       media/
       settings/
+      students/
   (public)/
     layout.tsx
     page.tsx
@@ -557,6 +583,11 @@ app/
     articles/
     categories/
     search/
+    authors/
+  (student)/
+    layout.tsx
+    profile/
+    leaderboard/
   api/
     revalidate/route.ts
     og/route.tsx
@@ -1363,6 +1394,19 @@ Output:
 
 - Production-ready public discoverability and performance.
 
+### Phase 7 - Student Portal & Scoring
+
+Scope:
+
+- Student management (admin-created accounts).
+- Article scoring system.
+- Leaderboard (student-only).
+- Public content filtering layer.
+
+Output:
+
+- Secure student portal with leaderboard and profile views.
+
 ## Real Data Flow
 
 ### Create Issue
@@ -1449,3 +1493,15 @@ Article form
 | 2026-05-04 | Expanded production specification | Complete | Reworked `plan.md` into a full module-by-module implementation blueprint covering architecture, data model, RLS, storage, admin/public pages, validation, UI states, SEO, risks, and execution order. |
 | 2026-05-04 | Built admin issue management | Complete | Added service-role admin issue queries/actions, issue list table, edit route, reusable create/edit form, publish toggle, delete confirmation, empty/error states, and revalidation. |
 | 2026-05-04 | Built admin article core module | Complete | Added article list table, create/edit routes, issue selector, TipTap JSON field, read-time calculation, featured flag, publish toggle, delete confirmation, admin queries/actions, and revalidation. |
+| 2026-05-05 | Applied Warm Cream Theme to all public pages | Complete | Updated Articles, Issues, Categories, Search, Article detail, Issue detail pages + ArticleCard + SearchBar to warm cream palette (`#fdf6e3`, `#2c241b`, `#e6c27a`). |
+| 2026-05-05 | Fixed RLS and settings sync | Complete | Added public read policy to settings table; switched `getSettings` to `createAdminClient` to bypass RLS; added `force-dynamic` to public homepage to prevent stale caching. |
+| 2026-05-05 | SEO Phase 6 — Sitemap & Robots | Complete | Created `app/sitemap.ts` (dynamic, includes articles/issues/categories) and `app/robots.ts` (blocks /admin, links sitemap). |
+| 2026-05-05 | Global SEO Metadata | Complete | Added full OpenGraph, Twitter Card, robots, keywords, and `metadataBase` to `app/layout.tsx`; added per-article and per-issue `generateMetadata` with dynamic fields. |
+| 2026-05-05 | Added missing public pages | Complete | Created `/authors` (lists unique authors from published articles), `/about` (brand/mission page), `/categories` (index of all categories). |
+| 2026-05-05 | Enhanced Admin TipTap Editor | Complete | Added image upload button to toolbar with file picker; uploads to `editor-images` bucket via `uploadMedia` action; inserts public URL into editor content. |
+| 2026-05-05 | Dynamic OG Image API | Complete | Created `app/api/og/route.tsx` (Edge runtime, Noto Sans Malayalam font, cream/gold design); wired into article and issue `generateMetadata`. |
+| 2026-05-05 | Search page improvements | Complete | Added filter tabs (All / Articles / Issues) using URL `?type=` param; optimised by skipping irrelevant DB queries when filtered. |
+| 2026-05-05 | Uploaded hero image to Supabase Storage | Complete | Uploaded `public/sarani/hero-scene.png` to `editor-images` bucket; updated `home_hero_image_url` setting in DB to the Supabase public URL. |
+| 2026-05-05 | Planned: Student Profiles + Scoring + Leaderboard | Planned | Comprehensive plan saved in `implementation_plan.md`. Covers Phase 1–5: DB migration, student admin CRUD, article scoring form, public leaderboard, author profile pages, and student self-view at /profile. NEXT STEP: Execute Phase 1 migration SQL, then build Phase 2 server layer. |
+| 2026-05-05 | Updated architecture for student portal + public portal + offline workflow | Complete | Added auth model, portal split, offline submission context, and leaderboard visibility rules to `plan.md`. |
+

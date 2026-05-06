@@ -9,7 +9,12 @@ export type Database = {
           email: string
           full_name: string | null
           avatar_url: string | null
-          role: 'admin' | 'editor' | 'user'
+          role: 'admin' | 'editor' | 'user' | 'student'
+          status: 'pending' | 'approved' | null
+          school_name: string | null
+          class_name: string | null
+          roll_number: string | null
+          is_student: boolean | null
           created_at: string | null
           updated_at: string | null
         }
@@ -45,6 +50,9 @@ export type Database = {
           content: Json | null
           cover_image_url: string | null
           author_name: string
+          author_id: string | null
+          school_name: string | null
+          student_class: string | null
           author_image_url: string | null
           is_published: boolean | null
           is_featured: boolean | null
@@ -76,6 +84,22 @@ export type Database = {
         Row: { article_id: string; category_id: string }
         Insert: { article_id: string; category_id: string }
         Update: Partial<{ article_id: string; category_id: string }>
+        Relationships: []
+      }
+      article_scores: {
+        Row: {
+          id: string
+          article_id: string
+          quality_score: number | null
+          creativity_score: number | null
+          language_score: number | null
+          final_score: number | null
+          notes: string | null
+          created_at: string | null
+          updated_at: string | null
+        }
+        Insert: Partial<Database['public']['Tables']['article_scores']['Row']> & { article_id: string }
+        Update: Partial<Database['public']['Tables']['article_scores']['Row']>
         Relationships: []
       }
       tags: {

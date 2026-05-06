@@ -10,11 +10,11 @@ export default async function IssuesPage() {
   const { data: issues } = await getPublishedIssues()
 
   return (
-    <main className="min-h-screen bg-slate-50 pb-24 text-black">
-      <header className="border-b border-[#e7e7e7] bg-white py-12 lg:py-16">
+    <main className="min-h-screen pb-24">
+      <header className="border-b border-[#e8e4d9] py-12 lg:py-16">
         <div className="mx-auto w-full max-w-[1672px] px-6 sm:px-10 lg:px-[50px]">
-          <h1 className="text-4xl md:text-5xl font-black text-black">ലക്കങ്ങൾ</h1>
-          <p className="mt-4 text-[16px] font-medium text-[#555555]">
+          <h1 className="text-4xl md:text-5xl font-black text-[#2c241b]">ലക്കങ്ങൾ</h1>
+          <p className="mt-4 text-[16px] font-medium text-[#4a3d2f]">
             സരണി മാസികയുടെ മുൻ ലക്കങ്ങൾ വായിക്കാം.
           </p>
         </div>
@@ -27,9 +27,9 @@ export default async function IssuesPage() {
               <Link
                 href={`/issues/${issue.slug}`}
                 key={issue.id}
-                className="group overflow-hidden rounded-[6px] border border-[#dddddd] bg-white shadow-[0_6px_17px_rgba(0,0,0,0.08)] transition hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(0,0,0,0.12)]"
+                className="group overflow-hidden rounded-[6px] border border-[#dcd8cc] bg-[#fdf6e3] shadow-[0_6px_17px_rgba(44,36,27,0.06)] transition hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(44,36,27,0.1)]"
               >
-                <div className="relative aspect-[1.52/1] overflow-hidden bg-[#eeeeee]">
+                <div className="relative aspect-[1.52/1] overflow-hidden bg-[#e8e4d9]">
                   {issue.cover_image_url ? (
                     <Image
                       src={issue.cover_image_url}
@@ -39,17 +39,17 @@ export default async function IssuesPage() {
                       className="object-cover transition duration-300 group-hover:scale-105"
                     />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center text-3xl font-black text-[#d0d0d0]">
+                    <div className="flex h-full w-full items-center justify-center text-3xl font-black text-[#4a3d2f]/20">
                       #{issue.issue_number}
                     </div>
                   )}
                 </div>
                 <div className="flex min-h-[82px] items-end justify-between gap-4 px-4 pb-4 pt-5">
                   <div>
-                    <h3 className="text-[15px] font-bold leading-none text-black">{issue.title}</h3>
-                    <p className="mt-4 text-[13px] font-bold leading-none text-[#555555]">ഇഷ്യൂ {issue.issue_number}</p>
+                    <h3 className="text-[15px] font-bold leading-none text-[#2c241b]">{issue.title}</h3>
+                    <p className="mt-4 text-[13px] font-bold leading-none text-[#4a3d2f]">ഇഷ്യൂ {issue.issue_number}</p>
                   </div>
-                  <span className="inline-flex h-8 items-center rounded-[5px] border border-[#aeb0b2] px-4 text-[12px] font-bold text-[#222222] transition group-hover:border-black">
+                  <span className="inline-flex h-8 items-center rounded-[5px] border border-[#4a3d2f]/30 px-4 text-[12px] font-bold text-[#2c241b] transition group-hover:border-[#2c241b] group-hover:bg-[#e6c27a]/10">
                     വായിക്കുക
                   </span>
                 </div>
@@ -57,8 +57,8 @@ export default async function IssuesPage() {
             ))}
           </div>
         ) : (
-          <div className="rounded-[8px] border border-dashed border-[#cccccc] bg-white py-24 text-center">
-            <p className="text-[16px] font-semibold text-[#777777]">ഇതുവരെ ലക്കങ്ങൾ പ്രസിദ്ധീകരിച്ചിട്ടില്ല.</p>
+          <div className="rounded-[8px] border border-dashed border-[#dcd8cc] py-24 text-center">
+            <p className="text-[16px] font-semibold text-[#666655]">ഇതുവരെ ലക്കങ്ങൾ പ്രസിദ്ധീകരിച്ചിട്ടില്ല.</p>
           </div>
         )}
       </section>

@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { ArticleContentField } from '@/components/admin/ArticleContentField'
 import { createArticle, updateArticle } from '@/lib/actions/article.actions'
+import { getStudentsForDropdown } from '@/lib/queries/students'
 
 type ArticleFormArticle = {
   id: string
@@ -10,6 +11,9 @@ type ArticleFormArticle = {
   content: object | null
   cover_image_url: string | null
   author_name: string
+  author_id?: string | null
+  school_name?: string | null
+  student_class?: string | null
   is_featured: boolean | null
   read_time_minutes: number | null
 }
@@ -25,8 +29,9 @@ type ArticleFormProps = {
   issues: ArticleFormIssue[]
 }
 
-export function ArticleForm({ article, issues }: ArticleFormProps) {
+export async function ArticleForm({ article, issues }: ArticleFormProps) {
   const isEditing = Boolean(article)
+  const students = await getStudentsForDropdown()
 
   async function action(formData: FormData) {
     'use server'
@@ -78,16 +83,55 @@ export function ArticleForm({ article, issues }: ArticleFormProps) {
         />
       </label>
 
+      <div className="rounded-md border border-blue-100 bg-blue-50 p-4 space-y-4">
+        <p className="text-xs font-bold uppercase tracking-wide text-blue-500">Student Info (optional)</p>
+        <div className="grid gap-4 md:grid-cols-3">
+          <label className="block text-sm font-medium text-slate-700 md:col-span-3">
+            Link to Student Profile
+            <select
+              className="mt-2 w-full rounded-md border border-slate-300 px-3 py-2"
+              name="author_id"
+              defaultValue={article?.author_id ?? ''}
+            >
+              <option value="">— No student profile —</option>
+              {students.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.full_name} {s.roll_number ? `(${s.roll_number})` : ''} {s.class_name ? `· ${s.class_name}` : ''}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="block text-sm font-medium text-slate-700">
+            Author Name
+            <input
+              className="mt-2 w-full rounded-md border border-slate-300 px-3 py-2"
+              defaultValue={article?.author_name ?? 'Sarani'}
+              name="author_name"
+              required
+            />
+          </label>
+          <label className="block text-sm font-medium text-slate-700">
+            School
+            <input
+              className="mt-2 w-full rounded-md border border-slate-300 px-3 py-2"
+              defaultValue={article?.school_name ?? ''}
+              name="school_name"
+              placeholder="Optional"
+            />
+          </label>
+          <label className="block text-sm font-medium text-slate-700">
+            Class
+            <input
+              className="mt-2 w-full rounded-md border border-slate-300 px-3 py-2"
+              defaultValue={article?.student_class ?? ''}
+              name="student_class"
+              placeholder="Optional"
+            />
+          </label>
+        </div>
+      </div>
+
       <div className="grid gap-5 md:grid-cols-3">
-        <label className="block text-sm font-medium text-slate-700">
-          Author name
-          <input
-            className="mt-2 w-full rounded-md border border-slate-300 px-3 py-2"
-            defaultValue={article?.author_name ?? 'Sarani'}
-            name="author_name"
-            required
-          />
-        </label>
         <label className="block text-sm font-medium text-slate-700">
           Read time
           <input

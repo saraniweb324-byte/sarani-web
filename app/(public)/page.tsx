@@ -1,3 +1,6 @@
+export const dynamic = 'force-dynamic'
+export const revalidate = 0
+
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -79,7 +82,6 @@ const fallbackStats = [
 ]
 
 const heroFallback = {
-  eyebrow: 'MALAYALAM DIGITAL MAGAZINE',
   title: 'സരണി',
   description:
     'ചിന്തകൾക്ക് ചിറക് നൽകുന്ന വിദ്യാർത്ഥികളുടെ സ്വന്തം വേദി.\nലേഖനങ്ങൾ, കഥകൾ, സംസ്കാരം, വിമർശനം, സമകാലിക ചിന്ത.',
@@ -123,7 +125,6 @@ export default async function HomePage() {
   ])
 
   const hero = {
-    eyebrow: settingValue(settings.home_hero_eyebrow, heroFallback.eyebrow),
     title: settingValue(settings.home_hero_title, heroFallback.title),
     description: settingValue(settings.home_hero_description, heroFallback.description),
     imageUrl: safePathOrUrl(settings.home_hero_image_url, heroFallback.imageUrl),
@@ -134,6 +135,7 @@ export default async function HomePage() {
     secondaryHref: safePathOrUrl(settings.home_hero_secondary_href, heroFallback.secondaryHref),
   }
   const heroDescriptionLines = hero.description.split('\n')
+  const hideAuthor = settings.hide_article_author === 'true'
 
   // Map dynamic issues
   const dynamicIssues = (issuesData || []).map(issue => ({
@@ -151,7 +153,7 @@ export default async function HomePage() {
 
   // Map dynamic articles
   const dynamicArticles = (articlesData || []).map(article => {
-    const formattedDate = article.published_at 
+    const formattedDate = article.published_at
       ? new Date(article.published_at).toLocaleDateString('ml-IN', { year: 'numeric', month: 'long', day: 'numeric' })
       : ''
     return {
@@ -180,28 +182,26 @@ export default async function HomePage() {
     return stat
   })
   return (
-    <main className="min-h-screen bg-white text-black">
-      <section className="relative isolate overflow-hidden border-b border-[#e7e7e7] bg-white">
+    <main className="min-h-screen bg-[#fdf6e3] text-[#2c241b]">
+      <section className="relative isolate overflow-hidden border-b border-[#e8e4d9] bg-[#fdf6e3]">
         <div className="absolute inset-y-0 right-0 -z-10 hidden w-[61%] min-w-[660px] lg:block">
           <img
             src={hero.imageUrl}
             alt={hero.imageAlt}
             className="h-full w-full object-cover object-right-bottom"
           />
-          <div className="absolute inset-y-0 left-0 w-2/5 bg-gradient-to-r from-white via-white/80 to-transparent" />
+          <div className="absolute inset-y-0 left-0 w-2/5 bg-gradient-to-r from-[#fdf6e3] via-[#fdf6e3]/80 to-transparent" />
         </div>
 
         <div className="mx-auto flex min-h-[462px] w-full px-6 sm:px-10 lg:px-[50px]">
-          <div className="flex w-full max-w-[670px] flex-col justify-center pb-8 pt-16 lg:pt-20">
-            <p className="text-[15px] font-semibold uppercase leading-none text-[#202020]">
-              {hero.eyebrow}
-            </p>
+          <div className="flex w-full max-w-[670px] flex-col justify-center pb-8 pt-[130px] lg:pt-[150px]">
 
-            <h1 className="mt-7 text-[clamp(4.5rem,7.3vw,8.25rem)] font-black leading-[0.82] text-black">
-              {hero.title}
+
+            <h1 className="mt-7 text-[clamp(4.5rem,7.3vw,8.25rem)] font-suparna font-normal leading-[0.82] text-black suparna-bold">
+              kcWn
             </h1>
 
-            <p className="mt-6 max-w-[650px] text-[19px] font-semibold leading-[1.75] text-[#1f1f1f]">
+            <p className="mt-6 max-w-[650px] text-[19px] font-semibold leading-[1.75] text-[#4a3d2f]">
               {heroDescriptionLines.map((line, index) => (
                 <span key={`${line}-${index}`}>
                   {line}
@@ -213,17 +213,10 @@ export default async function HomePage() {
             <div className="mt-6 flex flex-col gap-5 sm:flex-row">
               <Link
                 href={hero.primaryHref}
-                className="inline-flex h-[54px] min-w-[270px] items-center justify-center gap-3 rounded-[5px] bg-black px-7 text-[15px] font-semibold text-white shadow-[0_8px_20px_rgba(0,0,0,0.12)] transition hover:bg-[#1f1f1f]"
+                className="inline-flex h-[54px] min-w-[270px] items-center justify-center gap-3 rounded-[5px] bg-[#e6c27a] px-7 text-[15px] font-semibold text-[#2c241b] shadow-[0_8px_20px_rgba(0,0,0,0.12)] transition hover:bg-[#d8b56d]"
               >
                 <BookOpen size={22} strokeWidth={1.9} />
                 {hero.primaryText}
-              </Link>
-              <Link
-                href={hero.secondaryHref}
-                className="inline-flex h-[54px] min-w-[292px] items-center justify-center gap-3 rounded-[5px] border border-[#b9b9b9] bg-white/85 px-7 text-[15px] font-semibold text-[#1c1c1c] transition hover:bg-white"
-              >
-                <Download size={21} strokeWidth={2} />
-                {hero.secondaryText}
               </Link>
             </div>
 
@@ -234,7 +227,7 @@ export default async function HomePage() {
                 return (
                   <div
                     className={`flex min-h-[50px] items-center gap-4 sm:pr-6 ${
-                      index > 0 ? 'sm:border-l sm:border-[#dddddd] sm:pl-8' : ''
+                      index > 0 ? 'sm:border-l sm:border-[#e8e4d9] sm:pl-8' : ''
                     }`}
                     key={item.label}
                   >
@@ -256,10 +249,10 @@ export default async function HomePage() {
       <section className="mx-auto grid w-full gap-8 px-6 py-8 sm:px-10 lg:grid-cols-[minmax(0,1fr)_360px] xl:gap-12 lg:px-[50px]">
         <div>
           <div className="mb-6 flex items-center justify-between">
-            <h2 className="text-[18px] font-bold leading-none text-black">പുതിയ ഇഷ്യുകൾ</h2>
+            <h2 className="text-[18px] font-bold leading-none text-[#2c241b]">പുതിയ ഇഷ്യുകൾ</h2>
             <Link
               href="/issues"
-              className="hidden items-center gap-2 text-[12px] font-semibold text-[#161616] lg:flex"
+              className="hidden items-center gap-2 text-[12px] font-semibold text-[#2c241b] lg:flex"
             >
               കൂടുതൽ കാണുക
               <ArrowRight size={17} />
@@ -271,9 +264,9 @@ export default async function HomePage() {
               <Link
                 href={issue.href}
                 key={issue.issue}
-                className="group overflow-hidden rounded-[6px] border border-[#dddddd] bg-white shadow-[0_6px_17px_rgba(0,0,0,0.08)] transition hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(0,0,0,0.12)]"
+                className="group overflow-hidden rounded-[6px] border border-[#e8e4d9] bg-[#fdf6e3] shadow-[0_6px_17px_rgba(0,0,0,0.08)] transition hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(0,0,0,0.12)]"
               >
-                <div className="relative aspect-[1.52/1] overflow-hidden bg-[#eeeeee]">
+                <div className="relative aspect-[1.52/1] overflow-hidden bg-[#f4efe4]">
                   <Image
                     src={issue.image}
                     alt={issue.title}
@@ -284,10 +277,10 @@ export default async function HomePage() {
                 </div>
                 <div className="flex min-h-[82px] items-end justify-between gap-4 px-4 pb-4 pt-5">
                   <div>
-                    <h3 className="text-[15px] font-bold leading-none text-black">{issue.title}</h3>
-                    <p className="mt-4 text-[13px] font-bold leading-none text-black">{issue.issue}</p>
+                    <h3 className="text-[15px] font-bold leading-none text-[#2c241b]">{issue.title}</h3>
+                    <p className="mt-4 text-[13px] font-bold leading-none text-[#2c241b]">{issue.issue}</p>
                   </div>
-                  <span className="inline-flex h-8 items-center rounded-[5px] border border-[#aeb0b2] px-4 text-[12px] font-bold text-[#222222] transition group-hover:border-black">
+                  <span className="inline-flex h-8 items-center rounded-[5px] border border-[#aeb0b2] px-4 text-[12px] font-bold text-[#2c241b] transition group-hover:border-[#2c241b]">
                     കാണുക
                   </span>
                 </div>
@@ -296,12 +289,12 @@ export default async function HomePage() {
           </div>
         </div>
 
-        <aside className="border-t border-[#dcdcdc] pt-8 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+        <aside className="border-t border-[#e8e4d9] pt-8 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
           <div className="mb-6 flex items-center justify-between">
-            <h2 className="text-[18px] font-bold leading-none text-black">ജനപ്രിയ ലേഖനങ്ങൾ</h2>
+            <h2 className="text-[18px] font-bold leading-none text-[#2c241b]">ജനപ്രിയ ലേഖനങ്ങൾ</h2>
             <Link
               href="/articles"
-              className="flex items-center gap-2 text-[12px] font-semibold text-[#161616]"
+              className="flex items-center gap-2 text-[12px] font-semibold text-[#2c241b]"
             >
               കൂടുതൽ കാണുക
               <ArrowRight size={17} />
@@ -315,7 +308,7 @@ export default async function HomePage() {
                 key={article.title}
                 className="group grid grid-cols-[136px_minmax(0,1fr)] gap-4"
               >
-                <div className="relative h-[64px] overflow-hidden rounded-[5px] bg-[#eeeeee]">
+                <div className="relative h-[64px] overflow-hidden rounded-[5px] bg-[#f4efe4]">
                   <Image
                     src={article.image}
                     alt={article.title}
@@ -325,11 +318,13 @@ export default async function HomePage() {
                   />
                 </div>
                 <div className="min-w-0 pt-0.5">
-                  <h3 className="line-clamp-2 text-[15px] font-bold leading-[1.35] text-black group-hover:underline">
+                  <h3 className="line-clamp-2 text-[15px] font-bold leading-[1.35] text-[#2c241b] group-hover:underline">
                     {article.title}
                   </h3>
-                  <p className="mt-1 text-[12px] font-semibold text-[#575757]">{article.author}</p>
-                  <p className="mt-1 text-[12px] font-medium text-[#575757]">{article.date}</p>
+                  {!hideAuthor && (
+                    <p className="mt-1 text-[12px] font-semibold text-[#4a3d2f]">{article.author}</p>
+                  )}
+                  <p className="mt-1 text-[12px] font-medium text-[#4a3d2f]">{article.date}</p>
                 </div>
               </Link>
             ))}

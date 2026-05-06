@@ -2,11 +2,12 @@
 
 import { revalidatePath } from 'next/cache'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { ensureAdmin } from '@/lib/utils/auth'
 
 const maxHeroImageSize = 8 * 1024 * 1024
 
 export async function updateSettings(formData: FormData) {
-  const supabase = createAdminClient()
+  const { supabase } = await ensureAdmin()
   const heroImageFile = formData.get('home_hero_image_file') as File | null
   let heroImageUrl = formData.get('home_hero_image_url') as string | null
 
@@ -22,11 +23,13 @@ export async function updateSettings(formData: FormData) {
     const ext = heroImageFile.name.split('.').pop() || 'png'
     const fileName = `homepage-hero/${Date.now()}-${crypto.randomUUID()}.${ext}`
 
+    const fileBuffer = await heroImageFile.arrayBuffer()
     const { error: storageError } = await supabase.storage
       .from('editor-images')
-      .upload(fileName, heroImageFile, {
+      .upload(fileName, fileBuffer, {
         cacheControl: '3600',
         upsert: false,
+        contentType: heroImageFile.type,
       })
 
     if (storageError) {
@@ -54,7 +57,7 @@ export async function updateSettings(formData: FormData) {
     heroImageUrl = publicUrl
     formData.set('home_hero_image_url', publicUrl)
   }
-  
+
   const entries = Array.from(formData.entries())
   const settingsToUpsert = entries
     .filter(([key]) => !key.startsWith('$') && key !== 'action' && key !== 'home_hero_image_file')

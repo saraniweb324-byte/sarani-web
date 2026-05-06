@@ -4,9 +4,10 @@ import { revalidatePath } from 'next/cache'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { slugify } from '@/lib/utils/slugify'
 import { tagSchema } from '@/lib/validations/tag.schema'
+import { ensureAdmin } from '@/lib/utils/auth'
 
 export async function createTag(formData: FormData) {
-  const supabase = createAdminClient()
+  const { supabase } = await ensureAdmin()
   const name = formData.get('name') as string
 
   const parsed = tagSchema.safeParse({
@@ -29,7 +30,7 @@ export async function createTag(formData: FormData) {
 }
 
 export async function deleteTag(id: string) {
-  const supabase = createAdminClient()
+  const { supabase } = await ensureAdmin()
   const { error } = await supabase.from('tags').delete().eq('id', id)
 
   if (error) {

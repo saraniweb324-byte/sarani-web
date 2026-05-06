@@ -75,14 +75,7 @@ export default async function AdminSettingsPage() {
             <h2>Homepage Hero</h2>
           </div>
           <div className="grid gap-6 md:grid-cols-2">
-            <label className="block text-sm font-medium text-slate-700">
-              Hero Eyebrow
-              <input
-                className="mt-2 w-full rounded-md border border-slate-300 px-3 py-2 text-slate-900 focus:border-sarani-leaf focus:ring-1 focus:ring-sarani-leaf"
-                defaultValue={settings.home_hero_eyebrow || 'MALAYALAM DIGITAL MAGAZINE'}
-                name="home_hero_eyebrow"
-              />
-            </label>
+
             <label className="block text-sm font-medium text-slate-700">
               Hero Title
               <input
@@ -231,6 +224,37 @@ export default async function AdminSettingsPage() {
                 name="contact_email"
                 type="email"
               />
+            </label>
+          </div>
+        </section>
+
+        <section className="rounded-md border border-slate-200 bg-white p-6 shadow-sm">
+          <div className="flex items-center gap-2 mb-6 text-sarani-ink font-semibold border-b border-slate-100 pb-4">
+            <SettingsIcon size={20} className="text-slate-400" />
+            <h2>Article Display Options</h2>
+          </div>
+          <div className="grid gap-6 md:grid-cols-2">
+            <label className="block text-sm font-medium text-slate-700">
+              Display Author Name
+              <select
+                className="mt-2 w-full rounded-md border border-slate-300 px-3 py-2 text-slate-900 focus:border-sarani-leaf focus:ring-1 focus:ring-sarani-leaf"
+                defaultValue={settings.hide_article_author === 'true' ? 'true' : 'false'}
+                name="hide_article_author"
+              >
+                <option value="false">Show Author</option>
+                <option value="true">Hide Author</option>
+              </select>
+            </label>
+            <label className="block text-sm font-medium text-slate-700">
+              Display Category
+              <select
+                className="mt-2 w-full rounded-md border border-slate-300 px-3 py-2 text-slate-900 focus:border-sarani-leaf focus:ring-1 focus:ring-sarani-leaf"
+                defaultValue={settings.hide_article_category === 'true' ? 'true' : 'false'}
+                name="hide_article_category"
+              >
+                <option value="false">Show Category</option>
+                <option value="true">Hide Category</option>
+              </select>
             </label>
           </div>
         </section>

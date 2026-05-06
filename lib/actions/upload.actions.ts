@@ -2,13 +2,14 @@
 
 import { createAdminClient } from '@/lib/supabase/admin'
 import { revalidatePath } from 'next/cache'
+import { ensureAdmin } from '@/lib/utils/auth'
 
 type PublicImageBucket = 'issue-covers' | 'article-covers' | 'editor-images' | 'author-avatars'
 const maxImageSize = 8 * 1024 * 1024
 
 export async function uploadMedia(formData: FormData) {
-  const supabase = createAdminClient()
-  
+  const { supabase } = await ensureAdmin()
+
   const file = formData.get('file') as File
   const bucket = (formData.get('bucket') as PublicImageBucket) || 'editor-images'
 
@@ -28,9 +29,11 @@ export async function uploadMedia(formData: FormData) {
   const fileName = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`
 
   // 1. Upload to Storage
-  const { error: storageError } = await supabase.storage.from(bucket).upload(fileName, file, {
+  const fileBuffer = await file.arrayBuffer()
+  const { error: storageError } = await supabase.storage.from(bucket).upload(fileName, fileBuffer, {
     cacheControl: '3600',
     upsert: false,
+    contentType: file.type,
   })
 
   if (storageError) {
@@ -61,7 +64,7 @@ export async function uploadMedia(formData: FormData) {
 }
 
 export async function deleteMedia(id: string) {
-  const supabase = createAdminClient()
+  const { supabase } = await ensureAdmin()
 
   // 1. Get media info
   const { data: media, error: fetchError } = await supabase

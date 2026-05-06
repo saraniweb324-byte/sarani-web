@@ -7,6 +7,7 @@ import { getReadTimeMinutes } from '@/lib/utils/readtime'
 import { slugify } from '@/lib/utils/slugify'
 import { extractTipTapText, parseTipTapContent } from '@/lib/utils/tiptap'
 import { articleSchema } from '@/lib/validations/article.schema'
+import { ensureAdmin } from '@/lib/utils/auth'
 
 function normalizeArticleForm(formData: FormData) {
   const content = parseTipTapContent(formData.get('content_json'))
@@ -17,6 +18,9 @@ function normalizeArticleForm(formData: FormData) {
     title: formData.get('title'),
     excerpt: formData.get('excerpt') || undefined,
     author_name: formData.get('author_name'),
+    author_id: formData.get('author_id') || undefined,
+    school_name: formData.get('school_name') || undefined,
+    student_class: formData.get('student_class') || undefined,
     issue_id: formData.get('issue_id') || '',
     cover_image_url: formData.get('cover_image_url') || undefined,
     read_time_minutes: requestedReadTime || getReadTimeMinutes(text),
@@ -26,7 +30,7 @@ function normalizeArticleForm(formData: FormData) {
 }
 
 export async function createArticle(formData: FormData) {
-  const supabase = createAdminClient()
+  const { supabase } = await ensureAdmin()
   const parsed = articleSchema.safeParse(normalizeArticleForm(formData))
 
   if (!parsed.success) {
@@ -51,7 +55,7 @@ export async function createArticle(formData: FormData) {
 }
 
 export async function updateArticle(id: string, formData: FormData) {
-  const supabase = createAdminClient()
+  const { supabase } = await ensureAdmin()
   const parsed = articleSchema.safeParse(normalizeArticleForm(formData))
 
   if (!parsed.success) {
@@ -80,7 +84,7 @@ export async function updateArticle(id: string, formData: FormData) {
 }
 
 export async function toggleArticlePublish(id: string, currentState: boolean) {
-  const supabase = createAdminClient()
+  const { supabase } = await ensureAdmin()
 
   const { error } = await supabase
     .from('articles')
@@ -101,7 +105,7 @@ export async function toggleArticlePublish(id: string, currentState: boolean) {
 }
 
 export async function deleteArticle(id: string) {
-  const supabase = createAdminClient()
+  const { supabase } = await ensureAdmin()
   const { error } = await supabase.from('articles').delete().eq('id', id)
 
   if (error) {

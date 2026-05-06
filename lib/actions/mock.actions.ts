@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { slugify } from '@/lib/utils/slugify'
+import { ensureAdmin } from '@/lib/utils/auth'
 
 const MOCK_CATEGORIES = [
   { name: 'Culture', color: '#8B5CF6', description: 'Arts, traditions, and lifestyle.' },
@@ -43,7 +44,7 @@ const MOCK_ARTICLES = [
 ]
 
 export async function seedMockData() {
-  const supabase = createAdminClient()
+  const { supabase } = await ensureAdmin()
 
   try {
     // 1. Seed Categories
